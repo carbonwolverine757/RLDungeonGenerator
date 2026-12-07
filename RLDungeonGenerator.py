@@ -16,28 +16,25 @@ try:
     from .Glyph_Grimoire import (
         TILESET_PATH, TILESET_COLUMNS, GLYPH_SIZE,
         TERRAIN_WALL_FLOOR, TERRAIN_DIRT, TERRAIN_STONE,
-        STRUCTURE_DOOR, STRUCTURE_EXIT, STRUCTURE_BASE_FLOOR,
-        STRUCTURE_BASE_WALL, STRUCTURE_BASE_DOOR, STRUCTURE_WORKBENCH,
+        STRUCTURE_DOOR, STRUCTURE_EXIT,
     )
 except ImportError:
     from Glyph_Grimoire import (
         TILESET_PATH, TILESET_COLUMNS, GLYPH_SIZE,
         TERRAIN_WALL_FLOOR, TERRAIN_DIRT, TERRAIN_STONE,
-        STRUCTURE_DOOR, STRUCTURE_EXIT, STRUCTURE_BASE_FLOOR,
-        STRUCTURE_BASE_WALL, STRUCTURE_BASE_DOOR, STRUCTURE_WORKBENCH,
+        STRUCTURE_DOOR, STRUCTURE_EXIT,
     )
+
+# Structures (the base, altars, ruins, ...) are laid out in the structures/
+# folder and placed by `Structures.py`, as each level in levels.py lists them.
+try:
+    from .Structures import place_level_structures
+except ImportError:
+    from Structures import place_level_structures
 
 WALL_FLOOR_GLYPH_INDEX = TERRAIN_WALL_FLOOR
 DOOR_GLYPH_INDEX = STRUCTURE_DOOR
 EXIT_GLYPH_INDEX = STRUCTURE_EXIT
-# The fixed "base" structure placed at the center of openspace maps.
-BASE_FLOOR_GLYPH_INDEX = STRUCTURE_BASE_FLOOR  # walkable interior
-BASE_WALL_GLYPH_INDEX = STRUCTURE_BASE_WALL    # solid border, not walkable
-BASE_DOOR_GLYPH_INDEX = STRUCTURE_BASE_DOOR    # walkable for the player, blocked for monsters
-# Workbench: sits in the top-right interior corner of the base structure;
-# clicking it from within 2 tiles opens the crafting menu. Blocks movement like
-# a wall.
-WORKBENCH_GLYPH_INDEX = STRUCTURE_WORKBENCH
 
 # Log every spawn tick's outcome (see update_spawning). The per-type failure reason is
 # what distinguishes a quiet map that is merely tuned sparse from one that is broken.
@@ -389,6 +386,10 @@ class DungeonSqr:
     # Crafting station in the base structure. Not walkable by anything; the
     # player interacts with it by clicking it from up to 2 tiles away.
     WORKBENCH = 'workbench'
+    # Solid structure tile (pillar, altar, standing stone, ...): blocks
+    # everything like a wall, but sits on the ground, so it is drawn with the
+    # level's floor colors.
+    SOLID = 'solid'
     
     def __init__(self, glyph: str, tile_type: str = 'wall'):
         self.glyph = glyph
@@ -430,9 +431,11 @@ class RLDungeonGenerator:
         self.exit_pos = None
         # Whether current level uses openspace generation
         self.uses_openspace = False
-        # Bounds (r0, c0, r1, c1) of the central base structure, or None when absent.
-        # Includes the wall border; used to keep monsters/objects out.
-        self.structure_bounds = None
+        # Footprints (r0, c0, r1, c1) of every structure on the map (see
+        # stamp_structure); used to keep monsters and scattered objects out.
+        self.structure_footprints = []
+        # Structures the current level lists (set by apply_level).
+        self.level_structures = []
         # Workbench position (row, col) inside the base structure, or None when
         # the level has no base structure.
         self.workbench_pos = None
@@ -601,70 +604,61 @@ class RLDungeonGenerator:
                     self.dungeon[r][c] = DungeonSqr(self.wall_glyph, DungeonSqr.WALL)
                 else:
                     self.dungeon[r][c] = DungeonSqr(self.floor_glyph, DungeonSqr.FLOOR)
-        
-        # Place the fixed base structure at the center of the map.
-        self.place_center_structure()
 
-    def place_center_structure(self):
-        """Build the fixed base structure at the center of an openspace map.
+    def stamp_structure(self, structure, top, left, spawn=False):
+        """Build *structure* (from Structures.load_structure) with its top-left
+        cell at (top, left), and return its footprint (r0, c0, r1, c1).
 
-        The structure is a 5x5 area of walkable Base Floor tiles enclosed by a
-        one-tile-thick border of Base Wall tiles (a 7x7 footprint overall). A
-        single Base Door replaces the Base Wall in the center of the right wall;
-        it is walkable for the player but blocks monsters.
+        Each grid cell's legend object decides what goes there. An object with a
+        'tile_type' becomes indestructible terrain of that type: a 'workbench'
+        tile sets workbench_pos and an 'exit' tile sets exit_pos. Any other
+        object is placed as an ordinary destructible object. '.' cells and cells
+        off the map are skipped.
 
-        The 5x5 interior is registered as the first room so the player spawns at
-        its exact center, and the full footprint is recorded in
-        ``self.structure_bounds`` so monsters and objects are never placed inside.
+        The footprint (clipped to the map) is recorded in structure_footprints
+        so monsters and scattered objects stay out of it. With *spawn*, the
+        footprint also becomes the first room, so the player spawns at its center.
         """
-        interior = 5
-        half = interior // 2  # 2
-        center_r = self.height // 2
-        center_c = self.width // 2
-        # Interior (walkable) bounds
-        ir0, ic0 = center_r - half, center_c - half
-        ir1, ic1 = center_r + half, center_c + half
-        # Full footprint including the one-tile wall border
-        sr0, sc0 = ir0 - 1, ic0 - 1
-        sr1, sc1 = ir1 + 1, ic1 + 1
-
-        base_floor = chr(BASE_FLOOR_GLYPH_INDEX)
-        base_wall = chr(BASE_WALL_GLYPH_INDEX)
-        base_door = chr(BASE_DOOR_GLYPH_INDEX)
-
-        for r in range(sr0, sr1 + 1):
-            for c in range(sc0, sc1 + 1):
-                if r < 0 or c < 0 or r >= self.height or c >= self.width:
+        legend = structure['legend']
+        for i, line in enumerate(structure['rows']):
+            r = top + i
+            if r < 0 or r >= self.height:
+                continue
+            for j, ch in enumerate(line):
+                c = left + j
+                if c < 0 or c >= self.width or ch not in legend:
                     continue
-                if sr0 < r < sr1 and sc0 < c < sc1:
-                    self.dungeon[r][c] = DungeonSqr(base_floor, DungeonSqr.FLOOR)
-                else:
-                    self.dungeon[r][c] = DungeonSqr(base_wall, DungeonSqr.WALL)
+                obj = legend[ch]
+                tile_type = obj.get('tile_type')
+                if tile_type is None:
+                    self.objects.append({
+                        'type': obj,
+                        'row': r,
+                        'col': c,
+                        'health': obj['health'],
+                    })
+                    continue
+                self.dungeon[r][c] = DungeonSqr(chr(obj['glyph_index']), tile_type)
+                if tile_type == DungeonSqr.WORKBENCH:
+                    self.workbench_pos = (r, c)
+                elif tile_type == DungeonSqr.EXIT:
+                    self.exit_pos = (r, c)
 
-        # Replace the Base Wall in the center of the right wall with a Base Door.
-        door_r, door_c = center_r, sc1
-        if 0 <= door_r < self.height and 0 <= door_c < self.width:
-            self.dungeon[door_r][door_c] = DungeonSqr(base_door, DungeonSqr.BASE_DOOR)
-
-        # Record footprint (incl. walls) and register interior as the spawn room.
-        self.structure_bounds = (sr0, sc0, sr1, sc1)
-        self.rooms.append(Room(ir0, ic0, interior, interior))
-
-        # Workbench in the top-right interior corner, diagonally opposite the
-        # exit that _place_exit_in_structure puts in the bottom-left one.
-        wr, wc = ir0, ic1
-        if 0 <= wr < self.height and 0 <= wc < self.width:
-            self.dungeon[wr][wc] = DungeonSqr(chr(WORKBENCH_GLYPH_INDEX), DungeonSqr.WORKBENCH)
-            self.workbench_pos = (wr, wc)
-        else:
-            self.workbench_pos = None
+        r0, c0 = max(0, top), max(0, left)
+        r1 = min(self.height - 1, top + structure['height'] - 1)
+        c1 = min(self.width - 1, left + structure['width'] - 1)
+        footprint = (r0, c0, r1, c1)
+        self.structure_footprints.append(footprint)
+        if spawn:
+            self.rooms.insert(0, Room(top, left, structure['height'], structure['width']))
+        return footprint
 
     def _in_structure(self, r, c) -> bool:
-        """Return True if (r, c) lies within the central base structure footprint."""
-        if not self.structure_bounds:
-            return False
-        sr0, sc0, sr1, sc1 = self.structure_bounds
-        return sr0 <= r <= sr1 and sc0 <= c <= sc1
+        """Return True if (r, c) lies within any structure's footprint."""
+        for sr0, sc0, sr1, sc1 in self.structure_footprints:
+            if sr0 <= r <= sr1 and sc0 <= c <= sc1:
+                return True
+        return False
 
     def are_rooms_adjacent(self, room1, room2):
         adj_rows = []
@@ -784,8 +778,9 @@ class RLDungeonGenerator:
         # Reset generation state so this can be called multiple times (e.g. when exiting)
         self.leaves = []
         self.rooms = []
-        self.structure_bounds = None  # Reset central structure (openspace only)
-        self.workbench_pos = None     # Lives in the structure, so it goes with it
+        self.structure_footprints = []  # Structures are rebuilt with the map
+        self.workbench_pos = None     # Lives in the base structure, so it goes with it
+        self.exit_pos = None          # Set by an Exit structure tile or by place_exit()
         self._static_blocked = None   # Terrain changed; rebuild the pathfinding cache
         self._dynamic_occupancy = {}
         # Stale entries would otherwise survive into the new map: _object_tiles is only
@@ -796,9 +791,8 @@ class RLDungeonGenerator:
         self.objects = []   # Reset objects list
         self.active_attacks = []  # Attacks in progress belong to the old map
         # Reset the runtime spawner. The chunk cache is left unbuilt rather than built
-        # here: exit_pos and structure_bounds aren't assigned until place_exit() and
-        # generate_openspace_map() run further down, so it has to be built lazily on
-        # first use.
+        # here: exit_pos and structure_footprints aren't assigned until the structures
+        # and place_exit() run further down, so it has to be built lazily on first use.
         self._spawn_clock = 0.0
         self._spawn_last_time = {}
         self._spawn_totals = {}
@@ -827,8 +821,12 @@ class RLDungeonGenerator:
             self.random_split(1, 1, self.height - 1, self.width - 1)
             self.carve_rooms()
             self.connect_rooms()
-        
-        # Place an exit tile somewhere meaningful
+
+        # Build the structures this level lists (see levels.py and Structures.py).
+        # A structure marked 'spawn' becomes rooms[0], where the player spawns.
+        place_level_structures(self, self.level_structures)
+
+        # Place an exit tile somewhere meaningful (unless a structure has one)
         self.place_exit()
         # Place the player and reveal nearby area
         self.spawn_player()
@@ -1405,7 +1403,7 @@ class RLDungeonGenerator:
         workbench, and anything off the map."""
         if r < 0 or c < 0 or r >= self.height or c >= self.width:
             return True
-        return self.dungeon[r][c].tile_type in (DungeonSqr.WALL, DungeonSqr.WORKBENCH)
+        return self.dungeon[r][c].tile_type in (DungeonSqr.WALL, DungeonSqr.WORKBENCH, DungeonSqr.SOLID)
 
     def _segment_first_blocked_tile(self, x0, y0, x1, y1):
         """Fraction t along the segment (x = col, y = row, tile units) where it
@@ -2829,6 +2827,7 @@ class RLDungeonGenerator:
         self.color_wall_fg = level.get('wall_fg', COLOR_WALL_FG)
         self.color_fog_fg = level.get('fog_fg', COLOR_FOG_FG)
         self.uses_openspace = level.get('openspace', False)
+        self.level_structures = level.get('structures', [])
         self.current_level_index = index % (len(self.levels) or 1)
 
     def advance_level(self) -> None:
@@ -2879,14 +2878,12 @@ class RLDungeonGenerator:
         to coincide with the player position we search for another suitable
         floor tile in that room.
         """
-        if not self.rooms:
-            self.exit_pos = None
+        # A structure with an Exit tile (e.g. the Base) has already placed it.
+        if self.exit_pos is not None:
             return
 
-        # Openspace maps: the exit sits in the bottom-left corner of the base
-        # structure the player spawns inside.
-        if self.structure_bounds is not None:
-            self._place_exit_in_structure()
+        if not self.rooms:
+            self.exit_pos = None
             return
 
         # Always use the first room (spawn point) as the exit room.
@@ -2916,23 +2913,6 @@ class RLDungeonGenerator:
             self.dungeon[er][ec] = DungeonSqr(self.exit_glyph, DungeonSqr.EXIT)
             self.exit_pos = (er, ec)
         except Exception:
-            self.exit_pos = None
-
-    def _place_exit_in_structure(self):
-        """Place the exit on the bottom-left interior tile of the base structure.
-
-        ``structure_bounds`` includes the one-tile wall border, so the interior's
-        bottom-left corner is one tile in from each of those edges.
-        """
-        if self.structure_bounds is None:
-            self.exit_pos = None
-            return
-        sr0, sc0, sr1, sc1 = self.structure_bounds
-        er, ec = sr1 - 1, sc0 + 1
-        if 0 <= er < self.height and 0 <= ec < self.width:
-            self.dungeon[er][ec] = DungeonSqr(self.exit_glyph, DungeonSqr.EXIT)
-            self.exit_pos = (er, ec)
-        else:
             self.exit_pos = None
 
     def _monster_types_for_level(self, level_name=None):
@@ -3227,6 +3207,8 @@ class RLDungeonGenerator:
         # the object appears on any level using its 'default_spawn_count'.
         available = []  # list of (object_type, spawn_count)
         for ot in OBJECT_TYPES:
+            if 'tile_type' in ot:
+                continue  # structure tile: only placed as part of a structure
             entries = ot.get('levels') or []
             if not entries:
                 available.append((ot, ot.get('default_spawn_count', 0)))
@@ -3440,7 +3422,8 @@ def render_with_tcod(dg: RLDungeonGenerator) -> None:
                         tile = dg.dungeon[wr][wc]
                         if tile.tile_type == DungeonSqr.WALL:  # wall
                             buf[y0:y0+dg.tile_size, x0:x0+dg.tile_size, :3] = dg.color_wall_bg
-                        elif tile.tile_type in (DungeonSqr.FLOOR, DungeonSqr.BASE_DOOR):  # floor / base door
+                        elif tile.tile_type in (DungeonSqr.FLOOR, DungeonSqr.BASE_DOOR,
+                                                DungeonSqr.WORKBENCH, DungeonSqr.SOLID):  # floor-colored tiles
                             buf[y0:y0+dg.tile_size, x0:x0+dg.tile_size, :3] = dg.color_floor_bg
                         else:
                             buf[y0:y0+dg.tile_size, x0:x0+dg.tile_size, :3] = (10, 10, 10)
@@ -4878,9 +4861,10 @@ def render_with_pygame(dg: RLDungeonGenerator, force_gui: bool = False, force_me
                     fg = dg.color_floor_fg
                     bg = dg.color_floor_bg
                     glyph = ch
-                elif tile.tile_type == DungeonSqr.WORKBENCH:  # crafting station
-                    # Sits on the base's floor, so it takes the floor's colors
-                    # rather than falling through to the white-on-black default.
+                elif tile.tile_type in (DungeonSqr.WORKBENCH, DungeonSqr.SOLID):
+                    # Crafting station / solid structure tile: sits on the
+                    # ground, so it takes the floor's colors rather than
+                    # falling through to the white-on-black default.
                     fg = dg.color_floor_fg
                     bg = dg.color_floor_bg
                     glyph = ch

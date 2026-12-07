@@ -72,15 +72,24 @@ TERRAIN_HOWLING_CAVERN_ICE = glyph(7, 25)
 TERRAIN_PLAINS_GRASS = glyph(7, 26)
 TERRAIN_WOOD_FLOOR = glyph(7, 27)
 TERRAIN_BLACK_MARBLE = glyph(7, 28)
-TERRAIN_PLAINS_GRASS = glyph(7, 26)
-TERRAIN_WOOD_FLOOR = glyph(7, 27)
-TERRAIN_BLACK_MARBLE = glyph(7, 28)
+
+# Structure tiles (see objects.py and the structures/ folder). Art TBD for all.
+STRUCTURE_BOSS_ELDERALTAR_FLOOR = glyph(7, 29)    # art TBD
+STRUCTURE_BOSS_ELDERALTAR_PILLAR = glyph(7, 30)   # art TBD
+STRUCTURE_BOSS_ELDERALTAR_ALTAR = glyph(7, 31)    # art TBD
+STRUCTURE_BOSS_EIKTHYRALTAR_ALTAR = glyph(8, 0)   # art TBD
+STRUCTURE_STANDING_STONE = glyph(8, 1)            # art TBD
+STRUCTURE_BLACKFORESTRUINS_WALL = glyph(8, 2)     # art TBD
+STRUCTURE_BLACKFORESTRUINS_CHEST = glyph(8, 3)    # art TBD
+# TERRAIN_PLAINS_GRASS = glyph(7, 26)
+# TERRAIN_WOOD_FLOOR = glyph(7, 27)
+# TERRAIN_BLACK_MARBLE = glyph(7, 28)
 # Shared wall/floor glyph used before levels chose their own.
 TERRAIN_WALL_FLOOR = TERRAIN_GRASS
 
 # --- Row 9: exits ------------------------------------------------------------
 
-STRUCTURE_EXIT = glyph(9, 23)
+STRUCTURE_EXIT = glyph(9, 23)  # also the Exit structure tile in objects.py
 
 # --- Row 10: drops / inventory items -----------------------------------------
 

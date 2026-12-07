@@ -8,6 +8,15 @@
 # - wall_bg: RGB tuple for wall background color
 # - fog_bg: RGB tuple for fog background color
 # - floor_fg, wall_fg, fog_fg: optional foreground colors
+# - structures: optional list of structures to build on the level (see
+#   Structures.py). Each entry is a dict with:
+#     'name'   - the structure (its layout is in structures/<name>.txt)
+#     'method' - 'fixed' or 'random'
+#     values the method needs:
+#       fixed:  'offset' (rows, cols) from the map center to the structure's
+#               center; (0, 0) centers it
+#       random: 'count' of copies to scatter across open floor
+#     'spawn'  - optional; True makes the player spawn at the structure's center
 
 try:
     from .Glyph_Grimoire import (
@@ -42,6 +51,9 @@ except ImportError:
         TERRAIN_BLACK_MARBLE,
     )
 
+# The player's base, centered on every openspace level.
+BASE = {'name': 'Base', 'method': 'fixed', 'offset': (0, 0), 'spawn': True}
+
 LEVELS = [
     {
         'name': 'Meadows',
@@ -55,6 +67,7 @@ LEVELS = [
         'floor_fg': (40, 160, 30),
         'wall_fg': (20, 100, 20),
         'fog_fg': (35, 140, 20),
+        'structures': [BASE, {'name': 'Viking Graveyard', 'method': 'random', 'count': 2}],
     },
     {
         'name': 'Eikthyr Bossfight',
@@ -68,6 +81,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (150, 150, 150),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE, {'name': 'Eikthyr Altar', 'method': 'fixed', 'offset': (-20, 0)}],
     },
     {
         'name': 'Black Forest',
@@ -81,6 +95,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (180, 180, 180),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE, {'name': 'Black Forest Ruins', 'method': 'random', 'count': 4}],
     },
     {
         'name': 'Burial Chambers',
@@ -130,6 +145,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (150, 150, 150),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE, {'name': 'Elder Altar', 'method': 'fixed', 'offset': (-20, 0)}],
     },
     {
         'name': 'Ocean',
@@ -143,6 +159,7 @@ LEVELS = [
         'floor_fg': (100, 150, 200),
         'wall_fg': (50, 100, 150),
         'fog_fg': (75, 125, 175),
+        'structures': [BASE],
     },
     {
         'name': 'Swamps',
@@ -156,6 +173,7 @@ LEVELS = [
         'floor_fg': (100, 140, 60),
         'wall_fg': (70, 100, 40),
         'fog_fg': (85, 120, 50),
+        'structures': [BASE],
     },
     {
         'name': 'Sunken Crypts',
@@ -181,6 +199,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (150, 150, 150),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE],
     },
     {
         'name': 'Ocean 2',
@@ -194,6 +213,7 @@ LEVELS = [
         'floor_fg': (100, 150, 200),
         'wall_fg': (50, 100, 150),
         'fog_fg': (75, 125, 175),
+        'structures': [BASE],
     },
     {
         'name': 'Mountains',
@@ -255,6 +275,7 @@ LEVELS = [
         'floor_fg': (100, 150, 200),
         'wall_fg': (50, 100, 150),
         'fog_fg': (75, 125, 175),
+        'structures': [BASE],
     },
     {
         'name': 'Plains',
@@ -268,6 +289,7 @@ LEVELS = [
         'floor_fg': (200, 210, 150),
         'wall_fg': (160, 170, 110),
         'fog_fg': (180, 190, 130),
+        'structures': [BASE],
     },
     {
         'name': 'Fuling Village',
@@ -317,6 +339,7 @@ LEVELS = [
         'floor_fg': (100, 150, 200),
         'wall_fg': (50, 100, 150),
         'fog_fg': (75, 125, 175),
+        'structures': [BASE],
     },
     {
         'name': 'Mistlands Coast',
@@ -342,6 +365,7 @@ LEVELS = [
         'floor_fg': (190, 150, 210),
         'wall_fg': (140, 100, 160),
         'fog_fg': (170, 120, 190),
+        'structures': [BASE],
     },
     {
         'name': 'Dvergr Outpost',
@@ -403,6 +427,7 @@ LEVELS = [
         'floor_fg': (100, 150, 200),
         'wall_fg': (50, 100, 150),
         'fog_fg': (75, 125, 175),
+        'structures': [BASE],
     },
     {
         'name': 'Ashlands Waters',
@@ -440,6 +465,7 @@ LEVELS = [
         'floor_fg': (240, 170, 120),
         'wall_fg': (200, 130, 80),
         'fog_fg': (220, 150, 100),
+        'structures': [BASE],
     },
     {
         'name': 'Putrid Hole',

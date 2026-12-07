@@ -1,0 +1,18 @@
+# The Elder Altar: a large square platform with pillars at the corners and an
+# Elder Summoning Altar in the center.
+P = Elder Altar Pillar
+F = Elder Altar Platform
+S = Elder Summoning Altar
+
+PFFFFFFFFFFP
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFSSFFFFF
+FFFFFSSFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+FFFFFFFFFFFF
+PFFFFFFFFFFP

@@ -1,0 +1,9 @@
+# Eikthyr Altar: an Eikthyr Summoning Altar surrounded by four standing stones.
+S = Standing Stone
+A = Eikthyr Summoning Altar
+
+S...S
+.....
+..A..
+.....
+S...S

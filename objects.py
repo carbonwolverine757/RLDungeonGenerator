@@ -13,18 +13,54 @@
 #   as monster drops (see monsters.py). Each entry is a dict with 'name' (a drop
 #   defined in Drops.py) and 'drop_chance' (integer part always drops; fractional
 #   part is the probability of one extra).
+# - tile_type: (structure tiles only) marks the object as a tile used by the
+#   structures in the structures/ folder. Such an object is written into the map
+#   grid as indestructible terrain of this type, is never scattered across levels
+#   by place_objects, and needs no health, levels, or drops. One of:
+#     'floor'      walkable by everything
+#     'wall'       blocks everything; drawn with the level's wall colors
+#     'solid'      blocks everything; drawn with the level's floor colors
+#     'base_door'  walkable for the player, blocked for monsters
+#     'workbench'  crafting station; blocks everything
+#     'exit'       the level exit
+#   A structure may also use an object without a tile_type (e.g. Rock); that
+#   places an ordinary destructible object on the tile.
 
 try:
     from .Glyph_Grimoire import (
         OBJECT_BEECH_TREE,
         OBJECT_CAVE_ROCK,
         OBJECT_ROCK,
+        STRUCTURE_BASE_DOOR,
+        STRUCTURE_BASE_FLOOR,
+        STRUCTURE_BASE_WALL,
+        STRUCTURE_BLACKFORESTRUINS_CHEST,
+        STRUCTURE_BLACKFORESTRUINS_WALL,
+        STRUCTURE_BOSS_EIKTHYRALTAR_ALTAR,
+        STRUCTURE_BOSS_ELDERALTAR_ALTAR,
+        STRUCTURE_BOSS_ELDERALTAR_FLOOR,
+        STRUCTURE_BOSS_ELDERALTAR_PILLAR,
+        STRUCTURE_EXIT,
+        STRUCTURE_STANDING_STONE,
+        STRUCTURE_WORKBENCH,
     )
 except ImportError:
     from Glyph_Grimoire import (
         OBJECT_BEECH_TREE,
         OBJECT_CAVE_ROCK,
         OBJECT_ROCK,
+        STRUCTURE_BASE_DOOR,
+        STRUCTURE_BASE_FLOOR,
+        STRUCTURE_BASE_WALL,
+        STRUCTURE_BLACKFORESTRUINS_CHEST,
+        STRUCTURE_BLACKFORESTRUINS_WALL,
+        STRUCTURE_BOSS_EIKTHYRALTAR_ALTAR,
+        STRUCTURE_BOSS_ELDERALTAR_ALTAR,
+        STRUCTURE_BOSS_ELDERALTAR_FLOOR,
+        STRUCTURE_BOSS_ELDERALTAR_PILLAR,
+        STRUCTURE_EXIT,
+        STRUCTURE_STANDING_STONE,
+        STRUCTURE_WORKBENCH,
     )
 
 OBJECT_TYPES = [
@@ -89,4 +125,34 @@ OBJECT_TYPES = [
             {'name': 'Stone', 'drop_chance': 3.0},
         ],
     },
+
+    # --- Structure tiles ------------------------------------------------------
+    # Used only by the structure files in structures/ (see Structures.py).
+
+    # Base
+    {'name': 'Base Wall', 'tile_type': 'wall', 'glyph_index': STRUCTURE_BASE_WALL},
+    {'name': 'Base Floor', 'tile_type': 'floor', 'glyph_index': STRUCTURE_BASE_FLOOR},
+    {'name': 'Base Door', 'tile_type': 'base_door', 'glyph_index': STRUCTURE_BASE_DOOR},
+    {'name': 'Workbench', 'tile_type': 'workbench', 'glyph_index': STRUCTURE_WORKBENCH},
+    {'name': 'Exit', 'tile_type': 'exit', 'glyph_index': STRUCTURE_EXIT},
+
+    # Viking Graveyard / Eikthyr Altar
+    {'name': 'Standing Stone', 'tile_type': 'solid', 'glyph_index': STRUCTURE_STANDING_STONE},
+    {'name': 'Eikthyr Summoning Altar', 'tile_type': 'solid',
+     'glyph_index': STRUCTURE_BOSS_EIKTHYRALTAR_ALTAR},
+
+    # Black Forest Ruins
+    {'name': 'Black Forest Ruins Wall', 'tile_type': 'solid',
+     'glyph_index': STRUCTURE_BLACKFORESTRUINS_WALL},
+    # No functionality yet.
+    {'name': 'Black Forest Ruins Chest', 'tile_type': 'solid',
+     'glyph_index': STRUCTURE_BLACKFORESTRUINS_CHEST},
+
+    # The Elder Altar
+    {'name': 'Elder Altar Platform', 'tile_type': 'floor',
+     'glyph_index': STRUCTURE_BOSS_ELDERALTAR_FLOOR},
+    {'name': 'Elder Altar Pillar', 'tile_type': 'solid',
+     'glyph_index': STRUCTURE_BOSS_ELDERALTAR_PILLAR},
+    {'name': 'Elder Summoning Altar', 'tile_type': 'solid',
+     'glyph_index': STRUCTURE_BOSS_ELDERALTAR_ALTAR},
 ]

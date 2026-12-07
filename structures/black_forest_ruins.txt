@@ -1,0 +1,11 @@
+# Black Forest Ruins: a handful of broken stone walls in a small, rough ring,
+# with a loot chest inside (the chest has no functionality yet).
+W = Black Forest Ruins Wall
+C = Black Forest Ruins Chest
+
+.WW.WW.
+W.....W
+.......
+W..C..W
+W......
+.WW..W.

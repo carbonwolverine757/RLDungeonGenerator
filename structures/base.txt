@@ -1,0 +1,20 @@
+# Base: the player's home on openspace levels.
+# A 5x5 interior enclosed by a one-tile wall. The door (center of the right
+# wall) lets the player through but blocks monsters. The workbench sits in the
+# top-right interior corner and the exit in the bottom-left one.
+#
+# Legend: one line per character, "X = Object Name" (names from objects.py).
+# In the grid, '.' leaves the existing terrain untouched.
+W = Base Wall
+F = Base Floor
+D = Base Door
+B = Workbench
+E = Exit
+
+WWWWWWW
+WFFFFBW
+WFFFFFW
+WFFFFFD
+WFFFFFW
+WEFFFFW
+WWWWWWW
