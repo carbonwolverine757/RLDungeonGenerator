@@ -30,6 +30,9 @@
 # Points are spent in the skill menu (H). Spending one raises that skill's
 # proficiency by 1; proficiency 1 unlocks the skill and each point past the
 # first adds 10% damage. See skill groups.py for how these are grouped.
+#
+# Each skill's sounds live in Sound_Sourcebook.py (SKILL_SOUNDS); add an entry
+# there when adding a skill here.
 
 try:
     from .Glyph_Grimoire import SKILL_BOLT, SKILL_LANCE, SKILL_BALL, SKILL_BURST, SKILL_CONE, SKILL_SPEAR, SKILL_ARC

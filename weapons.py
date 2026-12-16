@@ -32,6 +32,9 @@
 #
 # Weapons are crafted at the Workbench; see Recipes.py for what each one costs.
 # 'Unarmed' must stay first: RLDungeonGenerator equips WEAPONS[0] on startup.
+#
+# Each weapon's sounds live in Sound_Sourcebook.py (WEAPON_SOUNDS); add an entry
+# there when adding a weapon here.
 
 try:
     from .Glyph_Grimoire import WEAPON_SPEAR, WEAPON_SWORD, WEAPON_AXE, WEAPON_BOW

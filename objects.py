@@ -25,6 +25,9 @@
 #     'exit'       the level exit
 #   A structure may also use an object without a tile_type (e.g. Rock); that
 #   places an ordinary destructible object on the tile.
+#
+# Each destructible object's destroyed sound lives in Sound_Sourcebook.py
+# (OBJECT_DESTROYED_SOUNDS); add an entry there when adding one here.
 
 try:
     from .Glyph_Grimoire import (

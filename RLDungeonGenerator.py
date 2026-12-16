@@ -32,6 +32,12 @@ try:
 except ImportError:
     from Structures import place_level_structures
 
+# Every sound effect, and the file it plays, is declared in `Sound_Sourcebook.py`.
+try:
+    from . import Sound_Sourcebook as sounds
+except ImportError:
+    import Sound_Sourcebook as sounds
+
 WALL_FLOOR_GLYPH_INDEX = TERRAIN_WALL_FLOOR
 DOOR_GLYPH_INDEX = STRUCTURE_DOOR
 EXIT_GLYPH_INDEX = STRUCTURE_EXIT
@@ -1245,11 +1251,17 @@ class RLDungeonGenerator:
         cx, cy = self._monster_center(owner)
         return cy / ts, cx / ts
 
-    def _start_attack(self, owner, attack_def, aim_row, aim_col, damage, alpha):
+    def _start_attack(self, owner, attack_def, aim_row, aim_col, damage, alpha, attack_sounds=None):
         """Begin an attack by *owner* ('player' or a monster dict), aimed at the
         point (aim_row, aim_col) in tile units. It goes off attack_delay seconds
-        from now; nothing is hit before then. Returns the new attack."""
+        from now; nothing is hit before then. Returns the new attack.
+
+        *attack_sounds* is the attack's start/execute/hit sounds from
+        Sound_Sourcebook; the start sound plays now."""
+        attack_sounds = attack_sounds or {}
         attack = {
+            # Start/execute/hit sound filenames (see Sound_Sourcebook.py).
+            'sounds': attack_sounds,
             'owner': owner,
             'def': attack_def,
             'type': self._attack_type_of(attack_def),
@@ -1264,7 +1276,16 @@ class RLDungeonGenerator:
             'hit': {},
         }
         self.active_attacks.append(attack)
+        sounds.play(attack_sounds.get('start'))
         return attack
+
+    @staticmethod
+    def _play_hit_sound(attack):
+        """Play *attack*'s hit sound the first time it hits anything; once per
+        attack, however many targets it catches."""
+        if attack['hit'] and not attack.get('_hit_sounded'):
+            attack['_hit_sounded'] = True
+            sounds.play(attack.get('sounds', {}).get('hit'))
 
     def _player_winding_up(self):
         """True while one of the player's attacks is still in its attack delay."""
@@ -1306,6 +1327,7 @@ class RLDungeonGenerator:
     def _release_attack(self, attack, at):
         """End *attack*'s windup at attack-clock time *at* and set it moving."""
         origin, arc, flight = self.attack_release_geometry(attack)
+        sounds.play(attack.get('sounds', {}).get('execute'))
         if attack['owner'] != 'player':
             attack['owner'].pop('_winding_up', None)  # the monster may move again
         if flight is None:
@@ -1474,6 +1496,7 @@ class RLDungeonGenerator:
             self._apply_player_hits(attack, region)
         elif 'player' not in attack['hit'] and self._arc_hits_rect(region, *self._player_hitbox_tiles()):
             attack['hit']['player'] = True
+            self._play_hit_sound(attack)
             self.damage_player(attack['damage'])
 
     def _owner_alive(self, owner) -> bool:
@@ -1558,7 +1581,8 @@ class RLDungeonGenerator:
 
         # A copy, so a scaled skill or later edits can't change an attack in flight.
         self._start_attack('player', dict(weapon), target_row, target_col,
-                           weapon.get('damage', 0), alpha=128)
+                           weapon.get('damage', 0), alpha=128,
+                           attack_sounds=sounds.player_attack_sounds(weapon.get('name')))
 
         # Deduct stamina. The gate above already proved the player can afford
         # this, so the subtraction cannot drive the bar negative; it also
@@ -1623,6 +1647,7 @@ class RLDungeonGenerator:
             if destroyed:
                 for obj in destroyed:
                     print(f"You destroyed a {obj['type']['name']}.")
+                    sounds.play(sounds.object_destroyed_sound(obj['type']['name']))
                     self._roll_drops(obj['type'])
                 self.objects = [o for o in self.objects if o['health'] > 0]
                 # _begin_monster_frame normally rebuilds this index, but it doesn't
@@ -1631,6 +1656,8 @@ class RLDungeonGenerator:
                 self._object_tiles = {(o['row'], o['col']) for o in self.objects}
         except Exception:
             pass
+
+        self._play_hit_sound(attack)
 
         # Apply knockback to hit monsters
         try:
@@ -1784,7 +1811,8 @@ class RLDungeonGenerator:
             ready_at[name] = now + float(entry.get('cooldown', 0))
             ts = self.tile_size
             self._start_attack(monster, attack_def, self.player_y / ts, self.player_x / ts,
-                               entry.get('damage', 0), alpha=MONSTER_ATTACK_ALPHA)
+                               entry.get('damage', 0), alpha=MONSTER_ATTACK_ALPHA,
+                               attack_sounds=sounds.monster_attack_sounds(name))
             # Committed: update_monsters holds the monster still until
             # _release_attack (or a respawn, or its death) clears this.
             monster['_winding_up'] = True
@@ -1807,6 +1835,7 @@ class RLDungeonGenerator:
             'expires_at': created + 2.0,  # Show for 2 seconds
         })
         if self.health <= 0:
+            sounds.play(sounds.PLAYER_DEATH_SOUND)
             self._respawn_player()
 
     def _respawn_player(self):
@@ -1851,6 +1880,7 @@ class RLDungeonGenerator:
         """Remove monsters with health <= 0 from the monsters list, awarding XP and drops."""
         for m in self.monsters:
             if m.get('health', 1) <= 0:
+                sounds.play(sounds.monster_death_sound(m['type'].get('name')))
                 xp_val = m['type'].get('xp_value', 0)
                 if xp_val > 0:
                     print(f"You gained {xp_val} experience.")
@@ -1989,6 +2019,7 @@ class RLDungeonGenerator:
             return False
         self.skill_points -= 1
         self.skill_proficiency[name] = self.skill_proficiency_of(name) + 1
+        sounds.play(sounds.SKILL_POINT_SOUND)
         return True
 
     def usable_skills(self):
@@ -2088,6 +2119,7 @@ class RLDungeonGenerator:
         for product in recipe.get('Crafted Item', []):
             self.add_item(product['Name'], product['Count'])
             print(f"You crafted {product['Count']} {product['Name']}.")
+        sounds.play(sounds.CRAFT_SOUND)
         return True
 
     def _award_xp(self, xp_value):
@@ -2096,6 +2128,7 @@ class RLDungeonGenerator:
         level_idx = min(self.player_level - 1, len(PLAYER_LEVELS) - 1)
         xp_needed = PLAYER_LEVELS[level_idx]['xp_needed']
         self.player_xp_fraction += (xp_value * 10) / xp_needed
+        start_level = self.player_level
         while self.player_xp_fraction >= 1.0:
             self.player_xp_fraction -= 1.0
             self.player_pips += 1
@@ -2111,6 +2144,10 @@ class RLDungeonGenerator:
                 self.health = self.max_health
                 self.health_regen_timer = 0.0
                 print(f"You need {xp_needed} xp")
+        # Once per award, however many levels it bought, so a big kill doesn't
+        # stack the sound.
+        if self.player_level > start_level:
+            sounds.play(sounds.LEVEL_UP_SOUND)
 
     def screen_to_tile(self, pixel_x, pixel_y, cam_tx, cam_ty, offset_x, offset_y, view_w, view_h):
         """Convert screen pixel coordinates to a dungeon tile (row, col).
@@ -2695,6 +2732,8 @@ class RLDungeonGenerator:
                 monster['aggro_timer'] = max(0.0, monster['aggro_timer'] - delta_time)
 
             alerted = within_aggro_distance or monster['aggro_timer'] > 0.0 or monster['damage_aggro_timer'] > 0.0
+            if alerted and not monster.get('alerted'):
+                sounds.play(sounds.monster_aggro_sound(mt.get('name')))
             monster['alerted'] = alerted
 
             if monster.get('_winding_up'):
@@ -4531,7 +4570,9 @@ def render_with_pygame(dg: RLDungeonGenerator, force_gui: bool = False, force_me
         raise ImportError(info)
 
     pygame.init()
-    
+    # Sound is off until the game window turns it on, so headless tests stay silent.
+    sounds.init()
+
     # Check if we can actually create a display (detect headless environment)
     # Skip headless detection if GUI is forced, or if we're in VS Code (user wants GUI)
     is_vscode = any(k.startswith('VSCODE_') for k in os.environ.keys())
@@ -5271,6 +5312,7 @@ def render_with_pygame(dg: RLDungeonGenerator, force_gui: bool = False, force_me
                                 if rect.collidepoint(event.pos) and content.collidepoint(event.pos):
                                     # The current level's button is inert.
                                     if i != dg.current_level_index:
+                                        sounds.play(sounds.PORTAL_SOUND)
                                         dg.go_to_level(i)
                                         held_directions.clear()
                                         level_dialog_scroll = 0

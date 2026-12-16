@@ -30,6 +30,9 @@
 # real reach. Whether it lands depends on where the player is when it arrives.
 # Areas are measured from the monster's *center*: a 1x1 monster's center is half
 # a tile from its edge, a 4x4 monster's is two tiles.
+#
+# Each attack's sounds live in Sound_Sourcebook.py (MONSTER_ATTACK_SOUNDS),
+# shared by every monster that uses it; add an entry there when adding one here.
 
 MONSTER_ATTACKS = [
     # Meadows

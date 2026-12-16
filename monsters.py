@@ -44,6 +44,10 @@
 #   On each check the monster uses the *first* available attack: one that is off
 #   cooldown and whose arc, aimed at the player, would reach them. Order the list
 #   from best to worst, so a big hit with a long cooldown comes before the filler.
+#
+# Each monster's death and aggro sounds live in Sound_Sourcebook.py
+# (MONSTER_DEATH_SOUNDS, MONSTER_AGGRO_SOUNDS); add entries there when adding a
+# monster here.
 
 
 # Altered values for debugging
