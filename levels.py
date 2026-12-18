@@ -317,6 +317,7 @@ LEVELS = [
     },
     {
         'name': 'Yagluth Bossfight',
+        'openspace': True,
         'floor_glyph': TERRAIN_PLAINS_GRASS,
         'wall_glyph': TERRAIN_STONE,
         'fog_glyph': ' ',
@@ -326,6 +327,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (150, 150, 150),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE],
     },
     {
         'name': 'Ocean 4',
@@ -405,6 +407,7 @@ LEVELS = [
     },
     {
         'name': 'The Queen Bossfight',
+        'openspace': True,
         'floor_glyph': TERRAIN_DIRT,
         'wall_glyph': TERRAIN_STONE,
         'fog_glyph': ' ',
@@ -414,6 +417,7 @@ LEVELS = [
         'floor_fg': (200, 200, 200),
         'wall_fg': (150, 150, 150),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE],
     },
     {
         'name': 'Ocean 5',
@@ -541,6 +545,7 @@ LEVELS = [
     },
     {
         'name': 'Fader Bossfight',
+        'openspace': True,
         'floor_glyph': TERRAIN_DIRT,
         'wall_glyph': TERRAIN_STONE,
         'fog_glyph': ' ',
@@ -550,5 +555,6 @@ LEVELS = [
         'floor_fg': (150, 150, 150),
         'wall_fg': (100, 100, 100),
         'fog_fg': (120, 120, 120),
+        'structures': [BASE],
     },
 ]

@@ -335,5 +335,77 @@ MONSTER_TYPES = [
             {'name': 'Bloodgold', 'drop_chance': 4.5},
             {'name': 'Bloodgold', 'drop_chance': 4.5},
         ],
+    },
+    {
+        'name': 'Fader',
+        'glyph_index': MONSTER_EIKTHYR,
+        'health': 5000,
+        'size': 4,  # occupies a 4x4 block of tiles
+        'xp_value': 30000,
+        'respawns': False,  # killed for good; the arena does not refill
+        'levels': [
+            {'name': 'Fader Bossfight', 'max_count': 1, 'spawn_interval': 0.0, 'spawn_chance': 0.1},
+        ],
+        'aggro_distance': 500.0,  # tiles
+        'aggro_time': 16.0,  # seconds monster stays aggroed after losing sight of player
+        'damage_aggro_time': 40.0,  # seconds monster stays aggroed after taking damage
+        'movement_speed': 3.0,
+        'knockback_resistance': 0.99,  # 0-1; higher = less knockback
+        'attack_rate': 0.5,  # seconds between attack checks
+        'attacks': [
+            {'name': 'Fader Fire Breath', 'damage': 400, 'cooldown': 4.0},
+            {'name': 'Fader Fissure', 'damage': 1000, 'cooldown': 10.0},
+        ],
+        'drops': [
+        ],
+    },
+    {
+        'name': 'The Watcher',
+        'glyph_index': MONSTER_EIKTHYR,
+        'health': 2500,
+        'size': 1,  # occupies a 1x1 block of tiles
+        'xp_value': 25000,
+        'respawns': False,  # killed for good; the arena does not refill
+        'levels': [
+            {'name': 'Yagluth Bossfight', 'max_count': 1, 'spawn_interval': 0.0, 'spawn_chance': 1.0},
+        ],
+        'aggro_distance': 500.0,  # tiles
+        'aggro_time': 16.0,  # seconds monster stays aggroed after losing sight of player
+        'damage_aggro_time': 40.0,  # seconds monster stays aggroed after taking damage
+        'movement_speed': 3.5,
+        'knockback_resistance': 0.99,  # 0-1; higher = less knockback
+        'attack_rate': 0.5,  # seconds between attack checks
+        'attacks': [
+            {'name': 'Watcher Jaw Trap', 'damage': 750, 'cooldown': 5.0},
+            {'name': 'Watcher Bolt', 'damage': 125, 'cooldown': 1.0},
+        ],
+        'drops': [
+        ],
+    },
+    {
+        'name': 'The Nightlurker',
+        'glyph_index': MONSTER_EIKTHYR,
+        'health': 3600,
+        'size': 4,  # occupies a 4x4 block of tiles
+        'xp_value': 50000,
+        'respawns': False,  # killed for good; the arena does not refill
+        'levels': [
+            {'name': 'The Queen Bossfight', 'max_count': 1, 'spawn_interval': 0.0, 'spawn_chance': 1.0},
+        ],
+        'aggro_distance': 500.0,  # tiles
+        'aggro_time': 16.0,  # seconds monster stays aggroed after losing sight of player
+        'damage_aggro_time': 40.0,  # seconds monster stays aggroed after taking damage
+        'movement_speed': 6.0,
+        'knockback_resistance': 0.95,  # 0-1; higher = less knockback
+        'attack_rate': 0.5,  # seconds between attack checks
+        'attacks': [
+            {'name': 'Nightlurker Bite', 'damage': 540, 'cooldown': 5.0},
+            {'name': 'Nightlurker Claw 1', 'damage': 300, 'cooldown': 6.0},
+            {'name': 'Nightlurker Claw 2', 'damage': 300, 'cooldown': 6.0},
+            {'name': 'Nightlurker Horns', 'damage': 200, 'cooldown': 8.0},
+            {'name': 'Nightlurker Tail', 'damage': 440, 'cooldown': 12.0},
+        ],
+        'drops': [
+        ],
     }
 ]
