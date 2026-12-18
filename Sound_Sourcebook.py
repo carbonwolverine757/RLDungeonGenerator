@@ -31,6 +31,10 @@ except Exception:  # pragma: no cover - pygame is optional for headless use
 SOUNDS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'Sounds')
 DEFAULT_SOUND = 'slash_1.mp3'
 
+AGGRO_BOAR = 'monster_aggro.mp3'
+ATTACK_BITE_1 = 'chomp.mp3'
+ATTACK_IMPACT_2 = 'impact_2.mp3'
+
 # Channels the mixer may use at once, so overlapping sounds don't cut each
 # other off.
 MIXER_CHANNELS = 32
@@ -44,21 +48,21 @@ def _attack(start=DEFAULT_SOUND, execute=DEFAULT_SOUND, hit=DEFAULT_SOUND):
 # --- Attacks: weapons (one entry per weapon in weapons.py) -------------------
 
 WEAPON_SOUNDS = {
-    'Unarmed':        _attack(),
-    'Flint Spear':    _attack(),
-    'Bronze Spear':   _attack(),
-    'Iron Spear':     _attack(),
-    'Bronze Sword':   _attack(),
-    'Iron Sword':     _attack(),
-    'Bronze Axe':     _attack(),
-    'Iron Axe':       _attack(),
-    'Crude Bow':      _attack(),
-    'Finewood Bow':   _attack(),
-    'Skull Splittur': _attack(),
-    'Krom':           _attack(),
-    'Slayer':         _attack(),
-    'Arbalest':       _attack(),
-    'Nord Sledge':    _attack(),
+    'Unarmed':        _attack(hit=ATTACK_IMPACT_2),
+    'Flint Spear':    _attack(hit=ATTACK_IMPACT_2),
+    'Bronze Spear':   _attack(hit=ATTACK_IMPACT_2),
+    'Iron Spear':     _attack(hit=ATTACK_IMPACT_2),
+    'Bronze Sword':   _attack(hit=ATTACK_IMPACT_2),
+    'Iron Sword':     _attack(hit=ATTACK_IMPACT_2),
+    'Bronze Axe':     _attack(hit=ATTACK_IMPACT_2),
+    'Iron Axe':       _attack(hit=ATTACK_IMPACT_2),
+    'Crude Bow':      _attack(hit=ATTACK_IMPACT_2),
+    'Finewood Bow':   _attack(hit=ATTACK_IMPACT_2),
+    'Skull Splittur': _attack(hit=ATTACK_IMPACT_2),
+    'Krom':           _attack(hit=ATTACK_IMPACT_2),
+    'Slayer':         _attack(hit=ATTACK_IMPACT_2),
+    'Arbalest':       _attack(hit=ATTACK_IMPACT_2),
+    'Nord Sledge':    _attack(hit=ATTACK_IMPACT_2),
 }
 
 # --- Attacks: skills (one entry per skill in skills.py) ----------------------
@@ -86,7 +90,7 @@ SKILL_SOUNDS = {
 
 MONSTER_ATTACK_SOUNDS = {
     'Gore':            _attack(),
-    'Bite':            _attack(),
+    'Bite':            _attack(hit=ATTACK_BITE_1),
     'Claw':            _attack(),
     'Rock Throw':      _attack(),
     'Bone Slash':      _attack(),
